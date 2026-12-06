@@ -14,6 +14,7 @@ import com.google.android.material.card.MaterialCardView;
 public class employee_dashboard extends AppCompatActivity {
 
     MaterialCardView cardResourceRequest;
+    MaterialCardView cardRecordActivity;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,13 +23,19 @@ public class employee_dashboard extends AppCompatActivity {
         setContentView(R.layout.activity_employee_dashboard);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         cardResourceRequest = findViewById(R.id.cardResourceRequest);
-
+        cardRecordActivity = findViewById(R.id.cardRecordActivity);
 
         cardResourceRequest.setOnClickListener(v ->{
             Intent intent = new Intent(employee_dashboard.this, Employee_Request.class);
             startActivity(intent);
         });
 
+        if (cardRecordActivity != null) {
+            cardRecordActivity.setOnClickListener(v -> {
+                Intent intent = new Intent(employee_dashboard.this, EmployeeReportActivity.class);
+                startActivity(intent);
+            });
+        }
 
         // Handle system bars
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -49,7 +56,5 @@ public class employee_dashboard extends AppCompatActivity {
                     return windowInsets;
                 }
         );
-
-
     }
 }
