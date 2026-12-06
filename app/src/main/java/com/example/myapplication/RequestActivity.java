@@ -28,7 +28,7 @@ public class RequestActivity extends AppCompatActivity implements RequestAdapter
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_request); // Links your custom XML UI
+        setContentView(R.layout.activity_request);
 
         // 1. Hook up toolbar items and views
         ImageButton menuButton = findViewById(R.id.menuButton);

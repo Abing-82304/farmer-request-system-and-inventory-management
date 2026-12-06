@@ -102,6 +102,17 @@
                 android:orientation="horizontal"
                 android:gravity="end"
                 android:layout_marginTop="4dp">
+
+                <Button
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Delete"
+                    android:backgroundTint="#64748B"
+                    android:textColor="@android:color/white"
+                    android:layout_marginEnd="8dp"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"/>
+                    />
+
                 <Button
                     android:id="@+id/btnDeclineAction"
                     android:layout_width="wrap_content"
