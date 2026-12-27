@@ -1,34 +1,53 @@
 package com.example.myapplication;
+
+import java.util.List;
+
 import retrofit2.Call;
 import retrofit2.http.Body;
-import retrofit2.http.POST;
-import java.util.List;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.PATCH;
+import retrofit2.http.POST;
 import retrofit2.http.Path;
+
 public interface ApiService {
 
     @POST("api/login")
     Call<LoginResponse> login(@Body LoginRequest request);
 
+    @POST("api/admin/employees")
+    Call<Void> addEmployeeAccount(@Body AddEmployeeRequest request);
+
     @GET("api/stock")
     Call<List<Item>> getItems();
+
+    @POST("api/stock")
+    Call<Void> addItem(@Body Item item);
+
+    @DELETE("api/stock/{id}")
+    Call<Void> deleteItem(@Path("id") int stockId);
 
     @GET("api/admin/requests")
     Call<List<ItemRequest1>> getAllEmployeeRequests();
 
-    // Update status to 'approved' or 'declined'
     @PATCH("api/admin/requests/{id}/status")
     Call<ItemRequest1> updateRequestStatus(
             @Path("id") int requestId,
             @Body StatusUpdateRequest body
     );
 
-    // EMPLOYEE: Get only the logged-in employee's requests
+    @DELETE("api/admin/requests/{id}")
+    Call<Void> deleteRequest(@Path("id") int requestId);
+
+    @DELETE("api/admin/requests/approved")
+    Call<Void> clearApprovedRequests();
+
+    @DELETE("api/employee/requests/all")
+    Call<Void> clearEmployeeRequests();
+
     @GET("api/employee/my-requests")
     Call<List<ItemRequest1>> getMyRequests();
 
-    // REPORTS API
     @POST("api/reports")
     Call<ReportModel> submitReport(@Body ReportModel report);
 

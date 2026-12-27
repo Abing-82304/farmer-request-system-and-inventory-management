@@ -6,13 +6,13 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context=".Inventory"
-    android:background="#F5F7F5">
+    android:background="@drawable/bg_farm_gradient">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:background="#1A8A29"
+        android:background="@drawable/bg_farm_toolbar_gradient"
         app:titleTextColor="@android:color/white">
 
         <!-- Menu Button -->

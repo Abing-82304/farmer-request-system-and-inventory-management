@@ -1,4 +1,5 @@
 package com.example.myapplication;
+
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -15,6 +16,8 @@ public class employee_dashboard extends AppCompatActivity {
 
     MaterialCardView cardResourceRequest;
     MaterialCardView cardRecordActivity;
+    MaterialCardView cardMyProfile;
+    MaterialCardView cardMyTasks;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,8 +27,10 @@ public class employee_dashboard extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         cardResourceRequest = findViewById(R.id.cardResourceRequest);
         cardRecordActivity = findViewById(R.id.cardRecordActivity);
+        cardMyProfile = findViewById(R.id.cardMyProfile);
+        cardMyTasks = findViewById(R.id.cardMyTasks);
 
-        cardResourceRequest.setOnClickListener(v ->{
+        cardResourceRequest.setOnClickListener(v -> {
             Intent intent = new Intent(employee_dashboard.this, Employee_Request.class);
             startActivity(intent);
         });
@@ -37,22 +42,35 @@ public class employee_dashboard extends AppCompatActivity {
             });
         }
 
+        if (cardMyProfile != null) {
+            cardMyProfile.setOnClickListener(v -> {
+                EmployeeModel currentEmp = new EmployeeModel(101, "Juan Dela Cruz", "Senior Farmer", "Crop Area A", "Active", "juan_dela_cruz");
+                Intent intent = new Intent(employee_dashboard.this, EmployeeProfileActivity.class);
+                intent.putExtra(EmployeeProfileActivity.EXTRA_EMPLOYEE, currentEmp);
+                startActivity(intent);
+            });
+        }
+
+        if (cardMyTasks != null) {
+            cardMyTasks.setOnClickListener(v -> {
+                Intent intent = new Intent(employee_dashboard.this, EmployeeTasksActivity.class);
+                startActivity(intent);
+            });
+        }
+
         // Handle system bars
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main),
                 (view, windowInsets) -> {
-
                     Insets systemBars = windowInsets.getInsets(
                             WindowInsetsCompat.Type.systemBars()
                     );
-
                     view.setPadding(
                             systemBars.left,
                             systemBars.top,
                             systemBars.right,
                             systemBars.bottom
                     );
-
                     return windowInsets;
                 }
         );
