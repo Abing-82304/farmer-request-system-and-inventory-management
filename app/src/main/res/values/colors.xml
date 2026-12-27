@@ -20,4 +20,10 @@
     <color name="search_hint">#6B6577</color>
     <color name="brand_crimson">#B5173F</color>
     <color name="near_black">#1B2A1F</color>
+    <color name="farmate_bg">#F4F7EE</color>
+    <color name="farmate_green_dark">#2E7D32</color>
+    <color name="farmate_green_light">#C8E6C9</color>
+    <color name="farmate_stroke">#DDE5D3</color>
+    <color name="farmate_text_primary">#1F2937</color>
+    <color name="farmate_text_secondary">#6B7280</color>
 </resources>
