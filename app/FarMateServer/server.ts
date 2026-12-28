@@ -23,7 +23,7 @@ console.log("Deno server running on http://localhost:8000");
 Deno.serve({ hostname: "0.0.0.0", port: 8000 }, async (req) => {
     const url = new URL(req.url);
 
-console.log("REQUEST:", req.method, url.pathname);
+    console.log("REQUEST:", req.method, url.pathname);
 
     // Test server
     if (req.method === "GET" && url.pathname === "/") {
@@ -60,7 +60,7 @@ console.log("REQUEST:", req.method, url.pathname);
         }
     }
 
-    // Item request API (replaces the Oak router)
+    // Item request API
     if (req.method === "POST" && url.pathname === "/api/request") {
         try {
             const body = await req.json();
@@ -103,95 +103,150 @@ console.log("REQUEST:", req.method, url.pathname);
         }
     }
 
-// ==========================================
-// NEW ADMIN ROUTE 1: GET ALL RESOURCE REQUESTS WITH EMPLOYEE NAME
-// ==========================================
-if (req.method === "GET" && url.pathname === "/api/admin/requests") {
-    try {
-        // This executes the SQL JOIN query using your exact database tables
-        const result = await client.queryObject<{
-            id: number;
-            employee_id: number;
-            item_name: string;
-            quantity: string; // Numeric data type returns as a string representation
-            unit: string;
-    farm_area: string | null; 
-            purpose: string | null;  
-            status: string;
-            admin_remarks: string | null;
-            employee_name: string; // The joined username field
-        }>(
-            `SELECT 
-                rr.id,
-                rr.employee_id,
-                rr.item_name,
-                rr.quantity,
-                rr.unit,
-   		rr.farm_area,                 
-		 rr.purpose, 
-                rr.status,
-                rr.admin_remarks,
-                u.username AS employee_name
-             FROM public.resource_requests rr
-             LEFT JOIN public.users u ON rr.employee_id = u.id
-             ORDER BY rr.id DESC`,
-        );
-
-        // Sends back the array of unified objects to your Android application
-        return json(result.rows);
-    } catch (error) {
-        console.error("Database query failed:", error);
-        return json({ success: false, message: "Server error fetching admin requests" }, 500);
-    }
-}
-	
-      // ==========================================
-    // NEW ADMIN ROUTE 2: UPDATE REQUEST STATUS (PATCH)
-    // ==========================================
-const statusMatch = url.pathname.match(
-    /^\/api\/admin\/requests\/(\d+)\/status$/
-);    if (req.method === "PATCH" && statusMatch) {
+    // ADD STOCK API
+    if (req.method === "POST" && url.pathname === "/api/stock") {
         try {
-           
-            const requestId = parseInt(statusMatch[1]); 
             const body = await req.json();
-            const { status, admin_remarks } = body; 
+            const { name, quantity, unit } = body;
+            await client.queryArray(
+                `INSERT INTO stock (item_name, quantity, unit, category_id)
+                 VALUES ($1, $2, $3, 1)`,
+                [name, quantity || 0, unit || 'pcs']
+            );
+            return json({ message: "Stock item added successfully" }, 201);
+        } catch (error) {
+            console.error(error);
+            return json({ error: "Failed to add stock item" }, 400);
+        }
+    }
 
-              const statusUpper = String(status ?? "").toUpperCase().trim();
+    // DELETE STOCK API
+    const deleteStockMatch = url.pathname.match(/^\/api\/stock\/(\d+)$/);
+    if (req.method === "DELETE" && deleteStockMatch) {
+        try {
+            const stockId = parseInt(deleteStockMatch[1]);
+            await client.queryArray(
+                `DELETE FROM stock WHERE stock_id = $1`,
+                [stockId]
+            );
+            return json({ message: "Stock item deleted successfully" });
+        } catch (error) {
+            console.error(error);
+            return json({ error: "Failed to delete stock item" }, 400);
+        }
+    }
 
-// Convert Android status values into database-compatible values
-// Convert Android status values into database-compatible values
-const statusMap: Record<string, string> = {
-    "PENDING": "PENDING",
-    "APPROVED": "APPROVED",
-    "DECLINED": "REJECTED",
-    "REJECTED": "REJECTED",
-    "PREPARING": "PREPARING",
-    "RELEASED": "RELEASED",
-    "COMPLETED": "COMPLETED"
-};
+    // GET ALL RESOURCE REQUESTS (ADMIN)
+    if (req.method === "GET" && url.pathname === "/api/admin/requests") {
+        try {
+            const result = await client.queryObject<{
+                id: number;
+                employee_id: number;
+                item_name: string;
+                quantity: string;
+                unit: string;
+                farm_area: string | null;
+                purpose: string | null;
+                status: string;
+                admin_remarks: string | null;
+                employee_name: string;
+            }>(
+                `SELECT
+                    rr.id,
+                    rr.employee_id,
+                    rr.item_name,
+                    rr.quantity,
+                    rr.unit,
+                    rr.farm_area,
+                    rr.purpose,
+                    rr.status,
+                    rr.admin_remarks,
+                    u.username AS employee_name
+                 FROM public.resource_requests rr
+                 LEFT JOIN public.users u ON rr.employee_id = u.id
+                 ORDER BY rr.id DESC`,
+            );
 
-const databaseStatusValue = statusMap[statusUpper];
+            return json(result.rows);
+        } catch (error) {
+            console.error("Database query failed:", error);
+            return json({ success: false, message: "Server error fetching admin requests" }, 500);
+        }
+    }
 
-// Validate status
-if (!databaseStatusValue) {
-    return json({
-        success: false,
-        message: "Invalid request status: " + statusUpper
-    }, 400);
-}
+    // CLEAR PROCESSED REQUESTS (ADMIN): Delete all except PENDING
+    if (req.method === "DELETE" && url.pathname === "/api/admin/requests/processed") {
+        try {
+            await client.queryArray(
+                `DELETE FROM resource_requests WHERE UPPER(status) != 'PENDING';`
+            );
+            return json({ success: true, message: "Cleared processed requests (kept pending)" });
+        } catch (error) {
+            console.error(error);
+            return json({ success: false, message: "Server error clearing requests" }, 500);
+        }
+    }
 
-// Require remarks when declining/rejecting
-if (
-    databaseStatusValue === "REJECTED" &&
-    (!admin_remarks || admin_remarks.trim() === "")
-) {
-    return json({
-        success: false,
-        message: "A note is required when declining a request."
-    }, 400);
-}
-            // Update row status and store remarks inside resource_requests table
+    // CLEAR PROCESSED REQUESTS (EMPLOYEE): Delete all except PENDING for employee
+    if (req.method === "DELETE" && url.pathname === "/api/employee/requests/processed") {
+        try {
+            const employeeId = Number(url.searchParams.get("employee_id"));
+            if (employeeId > 0) {
+                await client.queryArray(
+                    `DELETE FROM resource_requests WHERE employee_id = $1 AND UPPER(status) != 'PENDING';`,
+                    [employeeId]
+                );
+            } else {
+                await client.queryArray(
+                    `DELETE FROM resource_requests WHERE UPPER(status) != 'PENDING';`
+                );
+            }
+            return json({ success: true, message: "Cleared employee processed requests (kept pending)" });
+        } catch (error) {
+            console.error(error);
+            return json({ success: false, message: "Server error clearing requests" }, 500);
+        }
+    }
+
+    // UPDATE REQUEST STATUS (PATCH)
+    const statusMatch = url.pathname.match(/^\/api\/admin\/requests\/(\d+)\/status$/);
+    if (req.method === "PATCH" && statusMatch) {
+        try {
+            const requestId = parseInt(statusMatch[1]);
+            const body = await req.json();
+            const { status, admin_remarks } = body;
+
+            const statusUpper = String(status ?? "").toUpperCase().trim();
+
+            const statusMap: Record<string, string> = {
+                "PENDING": "PENDING",
+                "APPROVED": "APPROVED",
+                "DECLINED": "REJECTED",
+                "REJECTED": "REJECTED",
+                "PREPARING": "PREPARING",
+                "RELEASED": "RELEASED",
+                "COMPLETED": "COMPLETED"
+            };
+
+            const databaseStatusValue = statusMap[statusUpper];
+
+            if (!databaseStatusValue) {
+                return json({
+                    success: false,
+                    message: "Invalid request status: " + statusUpper
+                }, 400);
+            }
+
+            if (
+                databaseStatusValue === "REJECTED" &&
+                (!admin_remarks || admin_remarks.trim() === "")
+            ) {
+                return json({
+                    success: false,
+                    message: "A note is required when declining a request."
+                }, 400);
+            }
+
             const result = await client.queryObject(
                 `UPDATE public.resource_requests 
                  SET status = $1, admin_remarks = $2 
@@ -199,6 +254,7 @@ if (
                  RETURNING *`,
                 [databaseStatusValue, admin_remarks || null, requestId],
             );
+
             if (result.rows.length === 0) {
                 return json({ success: false, message: "Request item entry not found." }, 404);
             }
@@ -208,59 +264,51 @@ if (
                 message: `Request successfully marked as ${status}`
             });
         } catch (error) {
-            // This logs the exact issue in your Deno terminal if it fails!
             console.error("⛔ PATCH Status Error:", error);
             return json({ success: false, message: "Server error changing status" }, 500);
         }
     }
 
-// ==========================================
-// EMPLOYEE: GET OWN RESOURCE REQUESTS
-// ==========================================
-if (req.method === "GET" && url.pathname === "/api/employee/requests") {
-    try {
-        const employeeId = Number(url.searchParams.get("employee_id"));
+    // EMPLOYEE: GET OWN RESOURCE REQUESTS
+    if (req.method === "GET" && url.pathname === "/api/employee/requests") {
+        try {
+            const employeeId = Number(url.searchParams.get("employee_id"));
 
-        if (!Number.isInteger(employeeId) || employeeId <= 0) {
+            if (!Number.isInteger(employeeId) || employeeId <= 0) {
+                return json({
+                    success: false,
+                    message: "Valid employee ID is required"
+                }, 400);
+            }
+
+            const result = await client.queryObject(`
+                SELECT
+                    id,
+                    employee_id,
+                    item_name,
+                    quantity,
+                    unit,
+                    farm_area,
+                    purpose,
+                    status,
+                    admin_remarks
+                FROM public.resource_requests
+                WHERE employee_id = $1
+                ORDER BY id DESC
+            `, [employeeId]);
+
+            return json(result.rows);
+
+        } catch (error) {
+            console.error("Employee request query failed:", error);
+
             return json({
                 success: false,
-                message: "Valid employee ID is required"
-            }, 400);
+                message: "Error retrieving employee requests"
+            }, 500);
         }
-
-        const result = await client.queryObject(`
-            SELECT
-                id,
-                employee_id,
-                item_name,
-                quantity,
-                unit,
-                farm_area,
-                purpose,
-                status,
-                admin_remarks
-            FROM public.resource_requests
-            WHERE employee_id = $1
-            ORDER BY id DESC
-        `, [employeeId]);
-
-        return json(result.rows);
-
-    } catch (error) {
-        console.error("Employee request query failed:", error);
-
-        return json({
-            success: false,
-            message: "Error retrieving employee requests"
-        }, 500);
     }
-}
-
-
 
     // Unknown endpoint
     return json({ success: false, message: "Endpoint not found" }, 404);
 });
-
-
-
