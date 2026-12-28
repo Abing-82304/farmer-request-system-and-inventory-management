@@ -41,10 +41,30 @@ public class InventoryAdapter extends RecyclerView.Adapter<InventoryAdapter.Inve
     public void onBindViewHolder(@NonNull InventoryViewHolder holder, int position) {
         Item item = itemList.get(position);
 
-        holder.textItemName.setText(item.getName() != null ? item.getName() : "Unknown Item");
-        holder.textQuantity.setText("Quantity: " + item.getQuantity() + " " + (item.getUnit() != null ? item.getUnit() : ""));
-        holder.textItemId.setText("Item ID: #" + item.getId());
+        String name = item.getName() != null ? item.getName() : "Unknown Item";
+        holder.textItemName.setText(name);
 
+        String unit = item.getUnit() != null ? item.getUnit() : "";
+        holder.textQuantity.setText("In Stock: " + item.getQuantity() + " " + unit);
+        holder.textItemId.setText("Stock ID: #" + item.getId());
+
+        // Category icon assignment
+        String lowerName = name.toLowerCase();
+        if (holder.textCategoryIcon != null) {
+            if (lowerName.contains("fertilizer") || lowerName.contains("urea") || lowerName.contains("chemical")) {
+                holder.textCategoryIcon.setText("🧪");
+            } else if (lowerName.contains("seed") || lowerName.contains("crop") || lowerName.contains("plant")) {
+                holder.textCategoryIcon.setText("🌱");
+            } else if (lowerName.contains("pesticide") || lowerName.contains("spray") || lowerName.contains("bug")) {
+                holder.textCategoryIcon.setText("🪲");
+            } else if (lowerName.contains("tool") || lowerName.contains("pipe") || lowerName.contains("equipment")) {
+                holder.textCategoryIcon.setText("🛠️");
+            } else {
+                holder.textCategoryIcon.setText("📦");
+            }
+        }
+
+        // Status badge styling
         if (item.getQuantity() <= 2) {
             holder.textStockStatus.setText("CRITICAL LOW");
             holder.textStockStatus.setTextColor(Color.parseColor("#DC2626"));
@@ -95,7 +115,7 @@ public class InventoryAdapter extends RecyclerView.Adapter<InventoryAdapter.Inve
     }
 
     static class InventoryViewHolder extends RecyclerView.ViewHolder {
-        TextView textItemName, textQuantity, textItemId, textStockStatus;
+        TextView textItemName, textQuantity, textItemId, textStockStatus, textCategoryIcon;
         MaterialButton btnDeleteInventoryItem;
 
         public InventoryViewHolder(@NonNull View itemView) {
@@ -104,6 +124,7 @@ public class InventoryAdapter extends RecyclerView.Adapter<InventoryAdapter.Inve
             textQuantity = itemView.findViewById(R.id.textQuantity);
             textItemId = itemView.findViewById(R.id.textItemId);
             textStockStatus = itemView.findViewById(R.id.textStockStatus);
+            textCategoryIcon = itemView.findViewById(R.id.textCategoryIcon);
             btnDeleteInventoryItem = itemView.findViewById(R.id.btnDeleteInventoryItem);
         }
     }

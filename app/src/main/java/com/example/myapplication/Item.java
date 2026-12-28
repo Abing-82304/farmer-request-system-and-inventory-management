@@ -2,7 +2,6 @@ package com.example.myapplication;
 
 import com.google.gson.annotations.SerializedName;
 
-
 public class Item {
 
     @SerializedName("id")
@@ -20,10 +19,27 @@ public class Item {
     @SerializedName("unit")
     private String Unit;
 
+    public Item() {}
+
+    public Item(int stock_id, String name, int quantity, String unit, boolean available) {
+        this.stock_id = stock_id;
+        this.name = name;
+        this.quantity = quantity;
+        this.Unit = unit;
+        this.available = available;
+    }
+
+    public Item(String name, int quantity, String unit) {
+        this.name = name;
+        this.quantity = quantity;
+        this.Unit = unit;
+        this.available = quantity > 0;
+    }
+
     public int getId() { return stock_id; }
     public String getName() { return name; }
     public int getQuantity() { return quantity; }
 
-    public String getUnit(){return Unit; }
+    public String getUnit(){ return Unit; }
     public boolean isAvailable() { return available; }
 }

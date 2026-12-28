@@ -9,6 +9,7 @@ import retrofit2.http.GET;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 public interface ApiService {
 
@@ -42,8 +43,14 @@ public interface ApiService {
     @DELETE("api/admin/requests/approved")
     Call<Void> clearApprovedRequests();
 
+    @DELETE("api/admin/requests/processed")
+    Call<Void> clearProcessedAdminRequests();
+
     @DELETE("api/employee/requests/all")
     Call<Void> clearEmployeeRequests();
+
+    @DELETE("api/employee/requests/processed")
+    Call<Void> clearProcessedEmployeeRequests(@Query("employee_id") int employeeId);
 
     @GET("api/employee/my-requests")
     Call<List<ItemRequest1>> getMyRequests();

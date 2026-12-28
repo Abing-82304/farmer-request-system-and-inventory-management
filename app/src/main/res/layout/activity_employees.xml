@@ -38,6 +38,19 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
+        <!-- Notification Bell -->
+        <ImageButton
+            android:id="@+id/btnNotificationBell"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginEnd="12dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Absence Notifications"
+            android:padding="10dp"
+            android:src="@android:drawable/ic_dialog_alert"
+            app:tint="@android:color/white" />
+
     </com.google.android.material.appbar.MaterialToolbar>
 
     <ScrollView

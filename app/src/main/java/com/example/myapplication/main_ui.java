@@ -19,6 +19,7 @@ public class main_ui extends AppCompatActivity {
         ReportRepository.init(getApplicationContext());
         EmployeeRepository.init(getApplicationContext());
         TaskRepository.init(getApplicationContext());
+        AbsenceRepository.init(getApplicationContext());
 
         setContentView(R.layout.activity_main);
         cardAdmin = findViewById(R.id.cardAdmin);

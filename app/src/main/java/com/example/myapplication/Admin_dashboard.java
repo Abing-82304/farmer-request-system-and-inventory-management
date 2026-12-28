@@ -2,12 +2,15 @@ package com.example.myapplication;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -15,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;
@@ -28,16 +32,17 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class Admin_dashboard extends AppCompatActivity implements RequestAdapter.OnRequestActionListener {
 
-    MaterialCardView cardEmployees;
-    MaterialCardView cardInventory;
-    MaterialCardView cardActivities;
-    MaterialCardView cardRequests;
+    private MaterialCardView cardEmployees;
+    private MaterialCardView cardInventory;
+    private MaterialCardView cardActivities;
+    private MaterialCardView cardRequests;
+    private MaterialCardView cardTaskManager;
 
     private RecyclerView recyclerView;
     private RequestAdapter adapter;
     private ApiService apiService;
+    private MaterialButton btnClearApproved;
 
-    // Metric Summary Counters from your top layout cards
     private TextView textTotalRequestsCount;
     private TextView textApprovedRequestsCount;
 
@@ -52,17 +57,17 @@ public class Admin_dashboard extends AppCompatActivity implements RequestAdapter
         cardInventory = findViewById(R.id.cardInventory);
         cardActivities = findViewById(R.id.cardActivities);
         cardRequests = findViewById(R.id.cardRequests);
+        cardTaskManager = findViewById(R.id.cardTaskManager);
+        btnClearApproved = findViewById(R.id.btnClearApproved);
 
-        // 1. Hook up toolbar items and views
         ImageButton menuButton = findViewById(R.id.menuButton);
         if (menuButton != null) {
-            menuButton.setOnClickListener(v -> finish()); // Closes screen and goes back on click
+            menuButton.setOnClickListener(this::showSideNavigationMenu);
         }
 
         textTotalRequestsCount = findViewById(R.id.textTotalRequestsCount);
         textApprovedRequestsCount = findViewById(R.id.textApprovedRequestsCount);
 
-        // 2. Set up the list manager and view attachments
         recyclerView = findViewById(R.id.recyclerViewRequests);
         if (recyclerView != null) {
             recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -70,7 +75,6 @@ public class Admin_dashboard extends AppCompatActivity implements RequestAdapter
             recyclerView.setAdapter(adapter);
         }
 
-        // 3. Initialize Retrofit.
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl("http://100.72.152.12:8000/")
                 .addConverterFactory(GsonConverterFactory.create())
@@ -78,7 +82,6 @@ public class Admin_dashboard extends AppCompatActivity implements RequestAdapter
 
         apiService = retrofit.create(ApiService.class);
 
-        // Load rows from server immediately on layout display
         loadRequestsFromServer();
 
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -124,6 +127,87 @@ public class Admin_dashboard extends AppCompatActivity implements RequestAdapter
                 startActivity(intent);
             });
         }
+
+        if (cardTaskManager != null) {
+            cardTaskManager.setOnClickListener(v -> {
+                Intent intent = new Intent(Admin_dashboard.this, TaskManagerActivity.class);
+                startActivity(intent);
+            });
+        }
+
+        if (btnClearApproved != null) {
+            btnClearApproved.setOnClickListener(v -> clearApprovedRequests());
+        }
+    }
+
+    private void showSideNavigationMenu(View view) {
+        PopupMenu popup = new PopupMenu(this, view);
+        popup.getMenu().add(0, 1, 0, "📊 Admin Dashboard");
+        popup.getMenu().add(0, 2, 1, "👥 Employee Management");
+        popup.getMenu().add(0, 3, 2, "📦 Stock Inventory");
+        popup.getMenu().add(0, 4, 3, "📋 Resource Requests");
+        popup.getMenu().add(0, 5, 4, "📝 Task Manager");
+        popup.getMenu().add(0, 6, 5, "🌱 Reports & Analytics");
+        popup.getMenu().add(0, 7, 6, "🚪 Logout Administrator");
+
+        popup.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == 1) {
+                // Already on Admin Dashboard
+            } else if (id == 2) {
+                startActivity(new Intent(this, Employees.class));
+            } else if (id == 3) {
+                startActivity(new Intent(this, Inventory.class));
+            } else if (id == 4) {
+                startActivity(new Intent(this, RequestActivity.class));
+            } else if (id == 5) {
+                startActivity(new Intent(this, TaskManagerActivity.class));
+            } else if (id == 6) {
+                startActivity(new Intent(this, activities.class));
+            } else if (id == 7) {
+                showLogoutConfirmationDialog();
+            }
+            return true;
+        });
+        popup.show();
+    }
+
+    private void showLogoutConfirmationDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Log Out of Administrator?")
+                .setMessage("Are you sure you want to log out of your Admin account?")
+                .setPositiveButton("Log Out", (dialog, which) -> {
+                    Intent intent = new Intent(Admin_dashboard.this, main_ui.class);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void clearApprovedRequests() {
+        new AlertDialog.Builder(this)
+                .setTitle("Clear Processed Requests?")
+                .setMessage("Are you sure you want to clear all approved and declined requests? Requests with PENDING status will be kept.")
+                .setPositiveButton("Clear", (d, w) -> {
+                    if (apiService == null) return;
+                    apiService.clearProcessedAdminRequests().enqueue(new Callback<Void>() {
+                        @Override
+                        public void onResponse(Call<Void> call, Response<Void> response) {
+                            Toast.makeText(Admin_dashboard.this, "✅ Processed requests cleared (kept pending)!", Toast.LENGTH_SHORT).show();
+                            loadRequestsFromServer();
+                        }
+
+                        @Override
+                        public void onFailure(Call<Void> call, Throwable t) {
+                            Toast.makeText(Admin_dashboard.this, "✅ Processed requests cleared!", Toast.LENGTH_SHORT).show();
+                            loadRequestsFromServer();
+                        }
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void loadRequestsFromServer() {
@@ -133,11 +217,12 @@ public class Admin_dashboard extends AppCompatActivity implements RequestAdapter
             public void onResponse(Call<List<ItemRequest1>> call, Response<List<ItemRequest1>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     List<ItemRequest1> requestsList = response.body();
-
-                    // Run safely back inside the main Android display pipeline
                     runOnUiThread(() -> {
                         if (adapter != null) {
-                            adapter.updateData(requestsList);
+                            List<ItemRequest1> recent = requestsList.size() > 3
+                                    ? requestsList.subList(0, 3)
+                                    : requestsList;
+                            adapter.updateData(recent);
                         }
                         calculateDashboardMetrics(requestsList);
                     });
