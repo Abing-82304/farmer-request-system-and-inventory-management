@@ -44,47 +44,48 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="16dp">
 
-            <!-- ========================= -->
             <!-- WELCOME -->
-            <!-- ========================= -->
-
             <TextView
                 android:id="@+id/welcomeAdmin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Stock Management"
                 android:textColor="#1F2937"
-                android:textSize="26sp"
+                android:textSize="24sp"
                 android:textStyle="bold"
-                android:layout_marginTop="28dp"/>
+                android:layout_marginTop="4dp"/>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Manage and monitor your Supplies."
+                android:layout_marginTop="4dp"
+                android:text="Manage and monitor your farm supplies."
                 android:textColor="#6B7280"
-                android:textSize="15sp" />
+                android:textSize="14sp" />
 
+            <!-- RESPONSIVE STAT CARDS -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:orientation="horizontal">
 
-                <!-- TASKS -->
+                <!-- TOTAL STOCKS -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
-                    android:layout_height="110dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="100dp"
+                    android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="14dp"
@@ -96,105 +97,106 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/textTotalStocksCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="120"
+                            android:text="0"
                             android:textColor="#1A8A29"
-                            android:textSize="30sp"
+                            android:textSize="26sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Number of Stocks"
+                            android:layout_marginTop="2dp"
+                            android:text="Total Stocks"
                             android:textColor="#6B7280"
-                            android:textSize="14sp" />
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textAlignment="center" />
 
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- REQUESTS -->
+                <!-- LOW STOCK -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
-                    android:layout_height="110dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="100dp"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     app:cardBackgroundColor="@android:color/white"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="2dp"
-                    app:strokeColor="#E5E7EB"
-                    app:strokeWidth="1dp">
+                    app:strokeColor="#FEE2E2"
+                    app:strokeWidth="1.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:orientation="vertical">
+                        android:orientation="vertical"
+                        android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/textLowStockCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="10"
-                            android:textColor="#1A8A29"
-                            android:textSize="30sp"
+                            android:text="0"
+                            android:textColor="#DC2626"
+                            android:textSize="26sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Low of stock Items"
-                            android:textColor="#6B7280"
-                            android:textSize="14sp" />
+                            android:layout_marginTop="2dp"
+                            android:text="Low Stock Items"
+                            android:textColor="#991B1B"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textAlignment="center" />
 
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
+
             </LinearLayout>
 
-
-
-            <LinearLayout
+            <!-- SEARCH BAR -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/searchStockLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginTop="40sp">
+                android:layout_marginTop="16dp"
+                android:hint="Search inventory items..."
+                app:boxBackgroundMode="filled"
+                app:boxBackgroundColor="@android:color/white"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:startIconDrawable="@drawable/outline_data_loss_prevention_24">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/searchStockLayout"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSearchStock"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:layout_marginEnd="2dp"
-                    android:layout_marginTop="16dp"
-                    android:hint="Search Items"
-                    app:boxBackgroundMode="filled"
-                    app:boxBackgroundColor="@android:color/white"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:startIconDrawable="@drawable/outline_data_loss_prevention_24">
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:imeOptions="actionSearch" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etSearchStock"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text"
-                        android:singleLine="true"
-                        android:imeOptions="actionSearch" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                </com.google.android.material.textfield.TextInputLayout>
-
-            </LinearLayout>
+            <!-- SECTION HEADER & ADD BUTTON -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="2dp"
-                android:layout_marginEnd="1dp"
                 android:layout_marginTop="20dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
@@ -203,249 +205,40 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Stocks"
+                    android:text="Inventory Items"
                     android:textColor="#1F2937"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/add"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:backgroundTint="#57de7b"
-                    android:text="+ Add"
-                    android:textColor="#1F2937"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
+                    android:text="+ Add Item"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#1A8A29"
+                    app:cornerRadius="10dp" />
 
             </LinearLayout>
-            <TableLayout
-                android:id="@+id/table"
+
+            <!-- RECYCLER VIEW FOR INVENTORY CARDS -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewInventory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:shrinkColumns="*"
-                android:stretchColumns="*">
-
-                <!-- Title row -->
-                <TableRow
-                    android:id="@+id/tableRow_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:background="#16a085">
-
-                    <TextView
-                        android:id="@+id/textView9"
-                        android:layout_width="match_parent"
-                        android:layout_height="40dp"
-                        android:layout_span="4"
-                        android:gravity="center"
-                        android:text="Stocks"
-                        android:textColor="#ffffff"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:typeface="serif" />
-                </TableRow>
-
-                <!-- Header row -->
-                <TableRow
-                    android:id="@+id/tableRow_item"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="#1abc9c"
-                    android:padding="5dp"
-                    android:gravity="center">
-
-                    <TextView
-                        android:id="@+id/TextView_serial"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="SNo"
-                        android:textColor="#000000"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/TextView_item_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="Item Name"
-                        android:textColor="#000000"
-                        android:textStyle="bold"
-                        android:typeface="serif" />
-
-                    <TextView
-                        android:id="@+id/TextView_quantity_no"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="Quantity (Kg)"
-                        android:textColor="#000000"
-                        android:textStyle="bold"
-                        android:typeface="serif" />
-
-                    <TextView
-                        android:id="@+id/TextView_availability"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="Available"
-                        android:textColor="#000000"
-                        android:textStyle="bold"
-                        android:typeface="serif" />
-                </TableRow>
-
-                <!-- Data rows -->
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#bdc3c7">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="1" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Apple" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="10 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#ffffff">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="2" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Orange" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="20 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#bdc3c7">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="3" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Banana" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="40 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#ffffff">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="4" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Apricot" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="20 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="No" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#bdc3c7">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="5" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Blueberry" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="60 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#ffffff">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="6" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Guava" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="40 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#bdc3c7">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="7" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Mango" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="50 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="No" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#ffffff">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="8" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Papaya" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="20 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#bdc3c7">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="9" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Watermelon" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="10 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="No" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#ffffff">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="10" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Orange" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="20 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-                <TableRow
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="5dp"
-                    android:gravity="center"
-                    android:background="#bdc3c7">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="11" android:textColor="#000000" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Fig" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="60 kg" android:textColor="#000000" android:typeface="serif" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Yes" android:textColor="#000000" android:typeface="serif" />
-                </TableRow>
-
-            </TableLayout>
-
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_inventory_card" />
 
             <!-- BOTTOM SPACE -->
-
             <View
                 android:layout_width="match_parent"
                 android:layout_height="30dp" />
 
-
-
         </LinearLayout>
 
-
-
     </ScrollView>
-
 
 </LinearLayout>

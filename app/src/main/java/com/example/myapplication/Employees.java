@@ -6,8 +6,10 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,6 +25,7 @@ public class Employees extends AppCompatActivity {
     private EmployeeAdapter adapter;
     private MaterialButton btnAddEmployee;
     private ImageButton menuButton;
+    private ImageButton btnNotificationBell;
     private TextInputEditText etSearchEmployee;
     private TextView textTotalEmployeesCount, textActiveEmployeesCount;
 
@@ -33,6 +36,7 @@ public class Employees extends AppCompatActivity {
         setContentView(R.layout.activity_employees);
 
         menuButton = findViewById(R.id.menuButton);
+        btnNotificationBell = findViewById(R.id.btnNotificationBell);
         btnAddEmployee = findViewById(R.id.btnAddEmployee);
         etSearchEmployee = findViewById(R.id.etSearchEmployee);
         textTotalEmployeesCount = findViewById(R.id.textTotalEmployeesCount);
@@ -41,6 +45,10 @@ public class Employees extends AppCompatActivity {
 
         if (menuButton != null) {
             menuButton.setOnClickListener(v -> finish());
+        }
+
+        if (btnNotificationBell != null) {
+            btnNotificationBell.setOnClickListener(v -> showAbsenceNotificationsDialog());
         }
 
         if (btnAddEmployee != null) {
@@ -78,6 +86,30 @@ public class Employees extends AppCompatActivity {
         }
 
         loadEmployeesData();
+    }
+
+    private void showAbsenceNotificationsDialog() {
+        List<AbsenceModel> absences = AbsenceRepository.getInstance().getAbsences();
+        if (absences.isEmpty()) {
+            Toast.makeText(this, "🔔 No filed absence requests found", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < absences.size(); i++) {
+            AbsenceModel abs = absences.get(i);
+            sb.append(i + 1).append(". ").append(abs.getWorkerName()).append("\n")
+              .append("   Type: ").append(abs.getAbsenceType()).append("\n")
+              .append("   Date: ").append(abs.getAbsenceDate()).append("\n")
+              .append("   Reason: ").append(abs.getReason()).append("\n")
+              .append("   Submitted: ").append(abs.getSubmittedAt()).append("\n\n");
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("🔔 Employee Absence Notifications (" + absences.size() + ")")
+                .setMessage(sb.toString().trim())
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     @Override
